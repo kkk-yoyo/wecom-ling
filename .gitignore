@@ -2,7 +2,6 @@
 # 构建产物 / 二进制
 # ============================================================
 bin/
-!native/bin/
 obj/
 *.user
 *.suo
@@ -11,6 +10,9 @@ obj/
 # 可执行文件与 DLL（一律不入库，体积大且可从源码重建）
 *.exe
 *.dll
+
+# 原生注入组件：只保留 native/README.md 里的 SHA256 与获取方式
+native/bin/
 
 # ============================================================
 # Python
@@ -30,6 +32,7 @@ temp_cdn/
 bridge/config.json
 config.ini
 config.ini.bak
+!examples/config.ini
 qr.png
 *.tmp
 
@@ -50,20 +53,8 @@ onebot/tools/dnlib.dll
 onebot/tools/_probe/
 onebot/analysis/*.dll
 
-# 逆向分析过程中的临时探测工具（.exe/.bin/.err 等）
-onebot/analysis/*.exe
-onebot/analysis/*.bin
-onebot/analysis/*.err
-onebot/analysis/rt.exe
-onebot/analysis/rt-dn.exe
-onebot/analysis/unlocked.exe
-onebot/analysis/unlocked-dn.exe
-onebot/analysis/res/
-onebot/analysis/WeComSever.exe
-onebot/analysis/OneBotShim.dll
-onebot/analysis/stub.*.log
-onebot/analysis/onebot_v11.log
-onebot/analysis/probe.out.log
+# 逆向分析中间产物（已移出版本库，见 docs/ARCHIVE.md；本地重建时仍不入库）
+onebot/analysis/
 onebot/tools/*.exe
 onebot/tools/dump*.txt
 onebot/tools/*.log

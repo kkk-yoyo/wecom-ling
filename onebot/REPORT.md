@@ -103,3 +103,26 @@
 - 功能：员工在群/私聊按自然语言或结构化内容提交申请（类型/事由/天数/金额/时间）；插件解析后按规则自动通过（默认：请假/外出 ≤2 天、金额 ≤500 元），不满足转管理员提醒；JSONL 审计日志；命令 `/ai审批帮助`、`/ai审批规则`、`/ai审批记录`（管理员）。
 - 配置项：`approval_group_ids`、`admin_group_ids`、`admin_user_ids`、`auto_approve_types`、`auto_approve_max_leave_days`、`auto_approve_max_amount`、`use_llm`、`llm_provider_id`、`audit_log_path`。
 - 验证：自带 smoke_test.py 65/65 PASS；AstrBot 加载成功、配置已生成。
+
+## 十一、shim 独立化的可行性（P2 规划）
+
+shim（`onebot/src/WxSocketClient.cs`，约 3200 行）要独立成仓库 / NuGet 包，卡点是它对闭源程序集的
+编译期依赖，实测只有 3 处对外部类型的引用：
+
+| 引用 | 来源 | 是否可去耦 |
+| --- | --- | --- |
+| `Newtonsoft.Json` / `Newtonsoft.Json.Linq` | 第三方，MIT | ✅ 改成 `PackageReference` 即可 |
+| `Robot.Common.CommandExecResult` 等 `Robot.Common` 类型 | 原 exe 程序集 `WeComSever` | ⚠️ 需在独立工程里用同名 stub 替代（字段/属性形状需与反编译结果一致） |
+| `WeComConsoleServer.Core.WxWebSocketClient.CommandHandler` 委托 | 同上 | ⚠️ 同上（`delegate void CommandHandler(...)` 形状简单，stub 成本低） |
+
+也就是说：**shim 现在能独立编译，但编译时必须 `/r:原版exe`**（`onebot/tools/build.ps1` 的 shim 步骤就是这么做的），
+而原 exe 不可再分发，所以不能直接把当前源码放进公开 NuGet。
+
+独立化路径（未执行，需要新仓库与 CI）：
+
+1. 新建 `wecom-ling-onebot-shim` 仓库，把 `WxSocketClient.cs` + `stub/`（上述 3 个类型的同名占位定义）+ `tests/` 移过去；
+2. shim 改为 `net472` 类库工程，通过 `PackageReference` 引 Newtonsoft.Json，不再引用原 exe；
+3. patch 步骤仍在主仓库：用主仓库的 `build.ps1` 引用独立 shim 程序集 + 原 exe，打补丁生成 exe；
+4. 主仓库只保留文档、patch 工具与发布产物；shim 独立打版本号、跑单元测试、发 NuGet。
+
+在那之前，本仓库的 `onebot/src` + `onebot/tests` 保持现状，由 `onebot/tools/build.ps1` 从源码构建。

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先跑环境自检（doctor.ps1）
+    url: https://github.com/kkk-yoyo/wecom-ling#环境自检doctor
+    about: 80% 的问题是版本不匹配，doctor 会直接告诉你企微/微灵/DLL/偏移哪一项不对
+  - name: 部署与排障文档
+    url: https://github.com/kkk-yoyo/wecom-ling/blob/main/onebot/REPORT.md
+    about: 版本适配、受限制目录/杀软、OneBot 联调与已知限制

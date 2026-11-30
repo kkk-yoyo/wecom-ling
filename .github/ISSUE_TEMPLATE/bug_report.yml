@@ -1,0 +1,89 @@
+name: 运行 / 注入 / 连接问题
+description: 微灵无法启动、企微注入失败、OneBot 不连接、消息收发异常等
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先运行 `tools/doctor.ps1` 并附上输出（见 README「环境自检」）。
+        逆向类问题里 **80% 是版本不匹配**，缺版本信息会被来回追问，甚至直接关闭。
+
+  - type: input
+    id: ling-version
+    attributes:
+      label: 微灵版本
+      description: 程序标题栏 / 文件属性里的版本，如 1.11.0、1.0.1.0
+      placeholder: "1.11.0"
+    validations:
+      required: true
+
+  - type: input
+    id: wecom-version
+    attributes:
+      label: 企业微信完整版本号
+      description: 企业微信「设置 → 关于」里的完整四段版本号，不要只写 5.0
+      placeholder: "5.0.13.6005"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os-arch
+    attributes:
+      label: 系统位数
+      options:
+        - x64（64 位 Windows）
+        - x86（32 位 Windows）
+        - ARM64（Windows on ARM）
+        - 不确定
+    validations:
+      required: true
+
+  - type: dropdown
+    id: av-blocked
+    attributes:
+      label: 是否被杀软 / EDR 拦截
+      description: 注入类 DLL 被误报是常态；Defender、360、火绒、企业 EDR 等有拦截记录请选「被拦截」并附证据
+      options:
+        - 未被拦截
+        - 被拦截（请附拦截记录 / 隔离区截图）
+        - 不确定（请先查 Defender 保护历史）
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor-output
+    attributes:
+      label: tools/doctor.ps1 输出
+      description: 运行 `pwsh tools/doctor.ps1` 后粘贴完整输出（或 `pwsh tools/doctor.ps1 -Json` 的结果）
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: 报错信息 / 截图
+      description: 截图可直接拖入；1.11.0 的日志在 exe 同目录 `onebot_v11.log`，旧版看微灵日志窗口
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 安装企微 ...
+        2. 以管理员身份运行 ...
+        3. 出现 ...
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已阅读 README 的风险提示，并只使用测试账号
+          required: true
+        - label: 我已确认企微版本、微灵版本与原生 DLL 是匹配的（见 native/README.md）
+          required: true

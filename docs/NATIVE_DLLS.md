@@ -2,6 +2,9 @@
 
 微灵的 hook 能力全部在包内两个 x86 原生 DLL 中，程序集的 `WeComConsoleServer.Core.WeComHelper` 只是 P/Invoke 封装。
 
+> **注意**：本文档只记录偏移与调用约定。两个 DLL 因体积与授权原因已移出版本库
+> （不再存在于 Git 历史中），获取方式与 SHA256 校验见 [`native/README.md`](../native/README.md)。
+
 ## 1. 文件
 
 | 文件 | 大小 | 角色 | SHA256 |

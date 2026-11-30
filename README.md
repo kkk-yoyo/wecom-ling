@@ -24,11 +24,12 @@
 
 ```
 wecom-ling/
-├── src/WeComSever/              # ilspycmd 反编译源码（v1.0.1.0，.NET Framework 4.7.2 / WPF）
-├── native/bin/                  # 原生注入组件（Loader.dll / Helper_5.0.0.6008.dll）
+├── src/WeComSever/              # ilspycmd 反编译源码（v1.0.1.0，仅存档，非 MIT）
+├── native/README.md             # 原生注入组件说明 + SHA256（DLL 不入库）
 ├── bridge/                      # OneBot v11 HTTP 桥接层（Python，适配 v1.0.1.0 旧版）
 ├── docs/                        # 协议文档、架构说明、原作者 API 文档
-├── tools/                       # 反编译脚本
+├── tools/                       # decompile.ps1 + doctor.ps1（环境自检）
+├── examples/config.ini          # 旧版 config.ini 示例
 │
 ├── onebot/                      # ★ OneBot v11 改造工程（适配微灵 1.11.0）
 │   ├── src/WxSocketClient.cs    #   OneBot v11 反向 WS 客户端 shim（C# 5，2600+ 行）
@@ -36,13 +37,18 @@ wecom-ling/
 │   ├── tools/build.ps1           #   一键编译 shim + 重打补丁
 │   ├── tests/                    #   62 用例 Mock 测试（Python + C# TestHost）
 │   ├── plugin_ai_approval/       #   AstrBot AI 审批插件（astrbot_plugin_ai_approval）
-│   ├── analysis/                 #   1.11.0 逆向分析产物（反编译 .cs + 探针脚本）
 │   ├── docs/                     #   对接文档生成脚本
 │   └── REPORT.md                 #   改造报告（SHA256、原理、验证证据、已知限制）
 │
-├── dist/                        # 原始二进制说明
+├── dist/                        # 原始二进制说明（二进制不入库）
+├── .github/                     # issue 模板
+├── .gitattributes               # GitHub 语言识别 / 二进制标记
 └── .gitignore
 ```
+
+> 逆向分析中间产物（1.11.0 反编译源码、探针脚本、解密中间文件）已移出版本库，
+> 清单与原因见 [`docs/ARCHIVE.md`](docs/ARCHIVE.md)；结论已收敛到 `onebot/REPORT.md`、
+> `onebot/tools/PATCH_NOTES.md` 与 `tools/doctor.ps1`。
 
 ## 快速体验
 
@@ -67,8 +73,8 @@ wecom-ling/
 ### 方式二：微灵 v1.0.1.0 + HTTP 桥接（旧版）
 
 1. 安装企业微信 **5.0.0.6008 x86**（官方历史版本包，见 `docs/BUILD.md`）。
-2. 把 `native/bin/Loader.dll`、`native/bin/Helper_5.0.0.6008.dll`、`dist/微灵.exe` 放到**同一个目录**。
-3. 在该目录建 `config.ini`（参考 `examples/config.ini`）：
+2. 准备 `Loader.dll`、`Helper_5.0.0.6008.dll`（已移出版本库，从原作者原始发布包获取，SHA256 见 [`native/README.md`](native/README.md)）与 `dist/微灵.exe`，放到**同一个目录**。
+3. 在该目录建 `config.ini`（参考 [`examples/config.ini`](examples/config.ini)）：
 
    ```ini
    Port=8060
@@ -85,6 +91,36 @@ wecom-ling/
    ```
 
    OneBot 服务端（如 AstrBot 的 aiocqhttp 反向 WS）监听 `127.0.0.1:6200`。
+
+## 二进制与校验（SHA256）
+
+本仓库**不保存任何二进制**，克隆体积 < 1 MB。运行所需文件请自备原始发布包或使用 Release 资产，
+下载后按下面校验值核对（防止中间人篡改；注入类 DLL 被杀软误报时也可据此申诉）：
+
+| 文件 | 大小 | SHA256 | 获取方式 |
+| --- | --- | --- | --- |
+| `微灵.exe`（v1.0.1.0 原版） | 15,920,128 B | `92566528FAAE1E9D8920DDBDE42DEC907DE20B51309BB4BC8D66BB99D225D1EA` | 原作者发布包 |
+| `Loader.dll` | 5,771,776 B | `CE4557BF449FD53078F2EAA9BECBF43B6F2BF40F16199E1A4BD6088AB233A65A` | 原作者发布包 |
+| `Helper_5.0.0.6008.dll` | 10,254,848 B | `038E16A76F6F29E4BB41A811585F027D5506AA1A50E3CD67381A38DCFDB58438` | 原作者发布包 |
+| `微灵-OneBotV11-1.11.0.exe`（改造版） | 51,494,912 B | `3A54DF0E9B44889796B7A2E806018F963E97847F1B01A31869BBE633BB96DED8` | [Release v1.11.0](https://github.com/kkk-yoyo/wecom-ling/releases/tag/v1.11.0) |
+
+原版 1.11.0 输入 exe 的 SHA256 为 `4F2954A7149B318B4A69F7D407302EAED67A2911F27084C289DD35BF0F5BA24A`（构建脚本会强制执行该校验）。
+
+校验命令：`Get-FileHash .\Loader.dll -Algorithm SHA256`。
+
+## 环境自检（doctor）
+
+逆向类问题 80% 是「版本不对」。开 issue 前先跑自检：
+
+```powershell
+pwsh tools/doctor.ps1                              # PowerShell 7
+powershell -NoProfile -File tools\doctor.ps1       # Windows PowerShell 5.1
+```
+
+它会读取企微与微灵的版本、比对已知 build 表、检查原生 DLL 的 SHA256 是否匹配、核对偏移表，
+最后输出一张 PASS / WARN / FAIL 表并给出结论（41 项检查）。`-Json` 输出机读结果便于 CI / issue 收集，
+`-SelfTest` 校验脚本内嵌数据完整性；退出码 0=全通过、1=有 WARN、2=有 FAIL。详细判据见
+[`docs/NATIVE_DLLS.md`](docs/NATIVE_DLLS.md) 与 [`native/README.md`](native/README.md)。
 
 ## 协议速查（微灵 v1.0.1.0 原生协议）
 
@@ -158,15 +194,20 @@ cd onebot\tools && .\build.ps1
 
 ### 微灵 1.11.0 OneBot v11 改造版（可构建）
 
-`onebot/` 工程完全可构建：shim（`onebot/src/WxSocketClient.cs`）是标准 C# 5 代码，用 dnlib IL 补丁工具移植进原 exe，一条命令完成编译 + 重打补丁：
+`onebot/` 工程可构建：shim（`onebot/src/WxSocketClient.cs`）是标准 C# 5 代码，`build.ps1` 一条命令完成
+「编译 shim → 编译 dnlib 补丁器 → 重打原 exe」三步：
 
 ```powershell
 cd onebot\tools
 .\build.ps1
-# 输出：onebot\output\微灵-OneBotV11-1.11.0.exe
+# 输出：onebot\output\OneBotShim.dll + onebot\output\微灵-OneBotV11-1.11.0.exe
 ```
 
-依赖：.NET Framework 4.x csc、Newtonsoft.Json 13.0.0（编译参考）、dnlib 4.5.0（打包用，工具自动下载）。
+**构建输入**（均不入库，见 [`native/README.md`](native/README.md)）：
+
+- 原版 `微灵 1.11.0` exe（SHA256 `4F2954A7…5BA24A`）：放到仓库根目录、`onebot\tests\lib\WeComSever.exe`，或用 `-OriginalExe <path>` / `ONEBOT_ORIG_EXE` 指定；脚本会校验 SHA256，不是这个 build 直接拒绝；
+- 依赖 dnlib 4.5.0 与 Newtonsoft.Json 13.0.3：本地没有时脚本自动从 nuget.org 下载并缓存到 `onebot\lib\cache\`；
+- Windows PowerShell 5.1 自带 `csc.exe`（.NET Framework 4.x）+ 企业微信 5.0.13.6005 x86（运行期）。
 
 ### 微灵 v1.0.1.0 原始源码（仅可读）
 
@@ -178,4 +219,5 @@ cd onebot\tools
 - 原始程序「微灵」/ `WeComSever` 版权归原作者所有。原作者已停止维护并以二进制形式提供本套资料；本仓库对其进行逆向整理。
 - **若原作者对公开本项目有异议，请提交 issue，我们会立即移除相关内容。**
 - 本仓库新增的文档、桥接层代码以 MIT 协议开源；反编译源码与原生二进制在作者授权前仅作研究参考，不构成再分发授权。
+- 完整授权分层见 [`NOTICE.md`](NOTICE.md)：MIT **仅**覆盖 `onebot/` 原创 shim、`bridge/`、`tools/` 与文档；`src/`、`docs/original/`、原生二进制为**仅存档**，权利归原作者，不随本项目授权。第三方库（Costura 打包的 Newtonsoft.Json 等）遵循各自许可证。
 - 致谢：原作者；ilspycmd / ICSharpCode.Decompiler；OneBot v11 与 AstrBot 社区。

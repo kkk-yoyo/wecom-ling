@@ -46,10 +46,29 @@ using dnlib.DotNet.Writer;
 
 internal static class PatchOneBot
 {
-    private const string OriginalExe = @"D:\wecom-ling\微灵1.11.0_免卡密.exe";
-    private const string ShimDll = @"D:\wecom-ling\onebot\output\OneBotShim.dll";
-    private const string OutputExe = @"D:\wecom-ling\onebot\output\微灵-OneBotV11-1.11.0.exe";
-    private const string RootCopyExe = @"D:\wecom-ling\微灵-OneBotV11-1.11.0.exe";
+    // 路径全部相对仓库根目录推导（tools\ 的上两级），可用环境变量 ONEBOT_ORIG_EXE 覆盖原 exe。
+    // 原 exe 与原 DLL 不入库，获取方式见 native/README.md。
+    private static readonly string RepoRoot = Path.GetFullPath(
+        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", ".."));
+    private static readonly string OriginalExe = ResolveOriginalExe();
+    private static readonly string ShimDll = Path.Combine(RepoRoot, "onebot", "output", "OneBotShim.dll");
+    private static readonly string OutputExe = Path.Combine(RepoRoot, "onebot", "output", "微灵-OneBotV11-1.11.0.exe");
+    private static readonly string RootCopyExe = Path.Combine(RepoRoot, "微灵-OneBotV11-1.11.0.exe");
+
+    private static string ResolveOriginalExe()
+    {
+        string env = Environment.GetEnvironmentVariable("ONEBOT_ORIG_EXE");
+        if (!string.IsNullOrEmpty(env)) return Path.GetFullPath(env);
+        string[] candidates =
+        {
+            Path.Combine(RepoRoot, "微灵1.11.0_免卡密.exe"),
+            Path.Combine(RepoRoot, "onebot", "lib", "original", "微灵1.11.0_免卡密.exe"),
+            Path.Combine(RepoRoot, "onebot", "tests", "lib", "WeComSever.exe"),
+        };
+        for (int i = 0; i < candidates.Length; i++)
+            if (File.Exists(candidates[i])) return candidates[i];
+        return candidates[0];
+    }
     private const string OriginalSha256 = "4F2954A7149B318B4A69F7D407302EAED67A2911F27084C289DD35BF0F5BA24A";
     private const string TargetTypeFullName = "WeComConsoleServer.Core.WxWebSocketClient";
     private const string ShimTypeFullName = "OneBotShim.WxSocketClient";

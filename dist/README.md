@@ -30,5 +30,5 @@ logs/            （原作者机器上的历史日志）
 把 `Loader.dll`、`Helper_5.0.0.6008.dll` 与 `微灵.exe` 放在**同一目录**（微灵要求 DLL 与
 exe 同目录，x86、管理员权限运行），`config.ini` 参考 `examples/config.ini`。
 
-原生 DLL 的偏移表、调用约定见 `docs/NATIVE_DLLS.md`；仓库内 `native/bin/` 已包含两个 DLL
+原生 DLL 的偏移表、调用约定见 `docs/NATIVE_DLLS.md`；两个 DLL 已移出版本库，SHA256 与获取方式见 `native/README.md`
 副本（仅供研究与复现，版权归原作者）。

@@ -10,7 +10,7 @@
 
 因此目前有两种使用方式：
 
-1. **直接用原始二进制**：`dist/微灵.exe` + `native/bin/*.dll` + `config.ini`（推荐，功能完整）。
+1. **直接用原始二进制**：`dist/微灵.exe` + 两个原生 DLL（见 [`native/README.md`](../native/README.md)，二进制不入库）+ `config.ini`（推荐，功能完整）。
 2. **作为源码研究**：阅读/修改 C# 代码，XAML 需按下节还原后再编译。
 
 ## 2. 环境要求
@@ -48,7 +48,7 @@ C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\B
    msbuild "src\WeComSever\微灵.csproj" /restore /p:Configuration=Release /p:Platform=x86
    ```
 
-3. 把 `native/bin/Loader.dll`、`native/bin/Helper_5.0.0.6008.dll` 复制到输出目录。
+3. 把 `Loader.dll`、`Helper_5.0.0.6008.dll`（获取方式与 SHA256 见 [`native/README.md`](../native/README.md)）复制到输出目录。
 4. 在输出目录写 `config.ini`（参考 `examples/config.ini`），以管理员身份运行。
 
 ## 5. 已知问题清单（欢迎 PR）
@@ -104,3 +104,14 @@ HKCU\Software\Tencent\WXWork
 - 必须**管理员权限**（UAC 提权后启动）。
 - 只运行一个企微主进程：多开请用 GUI「启动新实例」或 `Loader.dll` 的多开函数。
 - 账号风险：5.0.0.6008 属老版本，登录新账号很容易触发腾讯风控（外挂/非官方客户端提示），**建议只用测试号**。
+
+## 9. OneBot v11 改造版（1.11.0）构建
+
+与上面 1.0.1.0 源码无关，走 `onebot/tools/build.ps1`（详见 README「构建」一节）：
+
+1. 准备原版 1.11.0 exe（SHA256 `4F2954A7…5BA24A`），放到仓库根目录或 `onebot\tests\lib\WeComSever.exe`，也可用 `-OriginalExe` 指定；
+2. `cd onebot\tools; .\build.ps1`；
+3. 脚本自动获取 dnlib 4.5.0 / Newtonsoft.Json 13.0.3（`onebot\lib\cache\`），先编译 shim，再编译并运行 `PatchOneBot.exe`；
+4. 产物在 `onebot\output\`，并在仓库根目录留一份 `微灵-OneBotV11-1.11.0.exe` 副本。
+
+> 补丁器只用 dnlib 做加法式 IL 移植（`PreserveAll`），原 exe 不会被修改；脚本在打补丁前后各校验一次原 exe 的 SHA256。
