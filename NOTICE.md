@@ -8,7 +8,7 @@
 | 路径 | 内容 | 授权 |
 | --- | --- | --- |
 | `onebot/src/`、`onebot/tools/`（`PatchOneBot.cs`、`build.ps1` 等）、`onebot/tests/`、`onebot/plugin_ai_approval/`、`bridge/`、`tools/`、`README.md`、`docs/`（`docs/original/` 除外） | 本项目编写的 OneBot shim、桥接层、测试、工具与文档 | **MIT**（见 [`LICENSE`](LICENSE)） |
-| `src/WeComSever/` | 对原作者闭源程序「微灵」（程序集名 `WeComSever`，v1.0.1.0）的 `ilspycmd` 反编译产物 | **仅存档**，不随本项目授权；版权归原作者 |
+| `src/WeComSever/` | 对原作者闭源程序「微灵」（程序集名 `WeComSever`，v1.0.1.0）的 `ilspycmd` 反编译产物（图标与 Costura 打包的第三方 DLL 资源已移出，见 `docs/ARCHIVE.md`） | **仅存档**，不随本项目授权；版权归原作者 |
 | `docs/original/` | 原作者随包提供的 API 文档与说明 | **仅存档**，不随本项目授权；版权归原作者 |
 | `native/` | 原生注入组件的说明与 SHA256（二进制本身已移出版本库） | 二进制版权归原作者，**本项目未获再分发授权** |
 | `dist/` | 原始二进制的说明与哈希（二进制本身不在版本库） | 同上 |
@@ -18,6 +18,10 @@
 即使原作者曾口头表示可以 MIT 开源（见 §3），反编译产物中仍嵌有第三方组件
 （Costura 打包的 `Newtonsoft.Json`、`Spectre.Console`、`System.Web.Http`、nps、beego 等），
 这些组件的许可证不属于原作者、也不属于本项目，因此**不能**整体套用 MIT。
+
+为避免再分发这些第三方二进制，`src/WeComSever/*.compressed`（Costura 嵌入的 DLL）与
+`src/WeComSever/app.ico` 已从版本库移除；如需从源码重建，请从你本地的 `dist/微灵.exe`
+用 ILSpy「Save Resources」重新导出（见 `docs/BUILD.md`）。
 
 ## 2. 来源与校验值
 

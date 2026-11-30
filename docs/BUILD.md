@@ -28,6 +28,10 @@ C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\B
 
 ## 3. 还原 XAML（编译前必须）
 
+> 资源文件注意：`app.ico` 与 `costura.*.dll.compressed` 已移出版本库（二进制/第三方 DLL 不宜再分发，
+> 见 `docs/ARCHIVE.md`）。编译前需用 ILSpy GUI 打开 `dist/微灵.exe` →「Save Resources」导出到
+> `src/WeComSever/`，否则 `ApplicationIcon` / `EmbeddedResource` 会缺文件。
+
 `mainwindow.baml` 是 WPF 的二进制 XAML。可选做法：
 
 1. **ILSpy GUI（推荐）**：下载 ILSpy 桌面版 → 打开 `dist/微灵.exe` → 右键程序集「Save Code…」→ 勾选 “Decompile BAML to XAML” → 用导出的 `MainWindow.xaml` / `CleanerSettingsWindow.xaml` 覆盖 `src/WeComSever/` 下同名资源位置。
