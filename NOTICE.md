@@ -20,8 +20,8 @@
 这些组件的许可证不属于原作者、也不属于本项目，因此**不能**整体套用 MIT。
 
 为避免再分发这些第三方二进制，`src/WeComSever/*.compressed`（Costura 嵌入的 DLL）与
-`src/WeComSever/app.ico` 已从版本库移除；如需从源码重建，请从你本地的 `dist/微灵.exe`
-用 ILSpy「Save Resources」重新导出（见 `docs/BUILD.md`）。
+`src/WeComSever/app.ico`、`src/WeComSever/qiling.ico`（程序图标，各 1,081,406 B）已从版本库移除；
+如需从源码重建，请从你本地的 `dist/微灵.exe` 用 ILSpy「Save Resources」重新导出（见 `docs/BUILD.md`）。
 
 ## 2. 来源与校验值
 

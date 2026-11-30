@@ -24,6 +24,7 @@
 | `onebot/docs/ref_outline.txt` / `ref_compact.txt` / `doc_text.txt` | ~430 KB | 对接文档提取中间文本 |
 | `onebot/analysis/*.py`、`onebot/tools/*Probe*.cs` 等 | 数十个小文件 | 一次性探针（含 0 字节空文件） |
 | `src/WeComSever/app.ico` | 1,081,406 B | 程序图标（二进制，可从原 exe 重新导出） |
+| `src/WeComSever/qiling.ico` | 1,081,406 B | 清洁设置窗口图标（同样从原 exe 重新导出） |
 | `src/WeComSever/*.compressed` | ~1 MB | Costura 嵌入的第三方 DLL（Newtonsoft/Spectre/System.Web.Http 等，许可证不属于本项目，不宜再分发） |
 
 ## 知识去了哪里
@@ -38,7 +39,7 @@
 
 ## 从源码重建时如何补齐被移出的资源
 
-- `app.ico` 与 `costura.*.dll.compressed`：用 ILSpy GUI 打开你本地的 `dist/微灵.exe`，
+- `app.ico`、`qiling.ico` 与 `costura.*.dll.compressed`：用 ILSpy GUI 打开你本地的 `dist/微灵.exe`，
   「Save Resources」导出到 `src/WeComSever/`；否则 `微灵.csproj` 的 `ApplicationIcon` /
   `EmbeddedResource` 会找不到文件（`src/` 本身因缺 XAML 已不可直接编译，见 `docs/BUILD.md`）。
 - 原生 DLL：见 `native/README.md` 的 SHA256 与获取方式。
