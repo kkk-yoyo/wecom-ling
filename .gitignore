@@ -11,8 +11,8 @@ obj/
 *.exe
 *.dll
 
-# 原生注入组件：只保留 native/README.md 里的 SHA256 与获取方式
-native/bin/
+# 原生注入组件（历史版本）：只保留 legacy/native/README.md 里的 SHA256 与获取方式
+legacy/native/bin/
 
 # ============================================================
 # Python
@@ -29,10 +29,11 @@ logs/
 *.log
 *.jsonl
 temp_cdn/
-bridge/config.json
+legacy/bridge/config.json
 config.ini
 config.ini.bak
 !examples/config.ini
+!legacy/examples/config.ini
 qr.png
 *.tmp
 

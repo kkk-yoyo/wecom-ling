@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File build.ps1 [-NoRun]
 #   ONEBOT_ORIG_EXE=C:\path\to\original.exe powershell -File build.ps1
 #
-# Inputs (not stored in this repo, see native/README.md):
+# Inputs (not stored in this repo, see legacy/native/README.md):
 #   original exe  : 微灵1.11.0_免卡密.exe (SHA256 4F2954A7...5BA24A)
 #   WeCom 5.0.13.6005 x86 installed
 # Auto-fetched from nuget.org when absent (cached under onebot\lib\cache):
@@ -83,7 +83,7 @@ function Resolve-OriginalExe {
         if ($c -and (Test-Path $c)) { return (Resolve-Path $c).Path }
     }
     throw ("original 1.11.0 exe not found. Put the pristine 1.11.0 exe at the repo root, " +
-           "or pass -OriginalExe <path>, or set ONEBOT_ORIG_EXE. See native/README.md.")
+           "or pass -OriginalExe <path>, or set ONEBOT_ORIG_EXE. See legacy/native/README.md.")
 }
 
 function Assert-Sha256 {
@@ -91,7 +91,7 @@ function Assert-Sha256 {
     $actual = (Get-FileHash -Path $Path -Algorithm SHA256).Hash
     if ($actual -ne $Expected) {
         throw ("$What SHA256 mismatch`n  file    : $Path`n  expected: $Expected`n  actual  : $actual`n" +
-               "Refusing to patch a different build; see native/README.md.")
+               "Refusing to patch a different build; see legacy/native/README.md.")
     }
     Write-Host "  SHA256 OK: $What" -ForegroundColor Green
 }

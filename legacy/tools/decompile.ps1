@@ -1,8 +1,8 @@
 # 反编译复现脚本：微灵.exe -> C# 源码
 #
 # 用法（PowerShell 5.1+ / 7+，需要已安装 .NET 8+ 运行时）：
-#   .\tools\decompile.ps1
-#   .\tools\decompile.ps1 -Exe "D:\path\to\微灵.exe" -OutDir "D:\wecom-ling\src\WeComSever"
+#   .\legacy\tools\decompile.ps1
+#   .\legacy\tools\decompile.ps1 -Exe "D:\path\to\微灵.exe" -OutDir "D:\wecom-ling\legacy\src\WeComSever"
 #
 # 说明：
 #   - 从 nuget.org 下载 ilspycmd 9.1.0.7988（含 ICSharpCode.Decompiler）；
@@ -49,4 +49,4 @@ if ($LASTEXITCODE -ne 0) { throw "ilspycmd 退出码 $LASTEXITCODE" }
 
 $count = (Get-ChildItem -LiteralPath $OutDir -Recurse -File | Measure-Object).Count
 Write-Host "完成，共 $count 个文件"
-Write-Host "提示：BAML 资源（*.baml）无法用 ilspycmd 还原为 XAML，见 docs/BUILD.md"
+Write-Host "提示：BAML 资源（*.baml）无法用 ilspycmd 还原为 XAML，见 ..\docs\BUILD.md"

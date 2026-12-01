@@ -19,7 +19,7 @@
     都找不到时会提示用本参数显式指定（不会崩溃）。
 
 .PARAMETER DllDir
-    存放原生 DLL 的目录，默认脚本相对路径 ..\native\bin。
+    存放原生 DLL 的目录，默认脚本相对路径 ..\legacy\native\bin。
     也可以指向包含 微灵.exe 的安装目录（此时只检查同目录 DLL）。
 
 .PARAMETER WeComLingExe
@@ -41,7 +41,7 @@
 
 .NOTES
     数据来源（内嵌值出处，全部来自本仓库真实内容）：
-      * docs/NATIVE_DLLS.md、native/README.md、NOTICE.md、README.md、dist/README.md
+      * legacy/docs/NATIVE_DLLS.md、legacy/native/README.md、NOTICE.md、README.md、legacy/dist/README.md
         —— Loader/Helper 的 SHA256、Loader 的 base+offset 入口表、已知不兼容的企微版本、
            微灵 v1.0.1.0 的原始 SHA256。
       * onebot/REPORT.md —— 1.11.0 原版/最终补丁版的尺寸与 SHA256、程序集身份、
@@ -54,7 +54,7 @@
       * onebot/smoke/dll/<hash>/build-info.json —— 1.11.0 运行集的 client_sha256、
         msimg32.dll（proxy）与 WeComBridge.dll（core）的 SHA256。
       * 本仓库中的 exe/dll 实测值（Get-FileHash，2026-11-30 计算）：
-        微灵-OneBotV11-1.11.0.exe、微灵1.11.0_免卡密.exe、dll/*.dll、native/bin/*.dll。
+        微灵-OneBotV11-1.11.0.exe、微灵1.11.0_免卡密.exe、dll/*.dll、legacy/native/bin/*.dll。
 
     已知限制（重要）：
       * 只做静态自检，不注入、不联网、不启动企微；hook 是否真正成功需实机运行确认。
@@ -75,7 +75,7 @@
 
 .EXAMPLE
     .\tools\doctor.ps1
-    默认自检（自动探测企微、默认 DLL 目录 ..\native\bin）。
+    默认自检（自动探测企微、默认 DLL 目录 ..\legacy\native\bin）。
 
 .EXAMPLE
     .\tools\doctor.ps1 -WeComExe 'D:\Program Files\WXWork\WXWork.exe' -Json
@@ -124,7 +124,7 @@ $script:RepoRoot = Split-Path -Parent $script:ScriptDir
 # 内嵌知识库（数据来源见文件头 .NOTES）
 # ===========================================================================
 
-# 已知企微客户端 build 表（README.md / docs/NATIVE_DLLS.md / docs/ARCHITECTURE.md）
+# 已知企微客户端 build 表（README.md / legacy/docs/NATIVE_DLLS.md / legacy/docs/ARCHITECTURE.md）
 $script:KnownBuilds = @(
     [pscustomobject][ordered]@{
         Version = '5.0.0.6008'
@@ -145,21 +145,21 @@ $script:KnownBuilds = @(
         Path    = '非目标版本'
         Arch    = 'x86'
         Verdict = '已知不兼容'
-        Note    = 'Helper_5.0.0.6008 实机测试不兼容（docs/NATIVE_DLLS.md）'
+        Note    = 'Helper_5.0.0.6008 实机测试不兼容（legacy/docs/NATIVE_DLLS.md）'
     },
     [pscustomobject][ordered]@{
         Version = '5.0.12.6018'
         Path    = '非目标版本'
         Arch    = 'x86'
         Verdict = '已知不兼容'
-        Note    = 'Helper_5.0.0.6008 实机测试不兼容（docs/NATIVE_DLLS.md）'
+        Note    = 'Helper_5.0.0.6008 实机测试不兼容（legacy/docs/NATIVE_DLLS.md）'
     },
     [pscustomobject][ordered]@{
         Version = '4.0.0.6024'
         Path    = '非目标版本'
         Arch    = 'x86'
         Verdict = '已知不兼容'
-        Note    = 'Helper_5.0.0.6008 实机测试不兼容（docs/NATIVE_DLLS.md）'
+        Note    = 'Helper_5.0.0.6008 实机测试不兼容（legacy/docs/NATIVE_DLLS.md）'
     }
 )
 
@@ -207,7 +207,7 @@ $script:KnownPrograms = @(
     }
 )
 
-# 已知原生 DLL（docs/NATIVE_DLLS.md + 实测）
+# 已知原生 DLL（legacy/docs/NATIVE_DLLS.md + 实测）
 $script:KnownDlls = @(
     [pscustomobject][ordered]@{
         Name         = 'Loader.dll'
@@ -238,7 +238,7 @@ $script:KnownDlls = @(
     }
 )
 
-# Loader.dll 导出入口：模块句柄 + offset（= RVA）（docs/NATIVE_DLLS.md:16-23）
+# Loader.dll 导出入口：模块句柄 + offset（= RVA）（legacy/docs/NATIVE_DLLS.md:16-23）
 # 按版本分组：这一组属于旧版原生路径（微灵 v1.0.1.0 + 企微 5.0.0.6008 + Helper_5.0.0.6008）。
 $script:LoaderOffsets = @(
     [pscustomobject][ordered]@{ Version = '1.0.1.0'; Offset = 19216; Name = 'InitializeWeChatSocket'; Signature = 'bool InitWeChatSocket(AcceptCb, RecvCb, CloseCb)' },
@@ -284,7 +284,7 @@ $script:BuildInfoV111 = [ordered]@{
     Validation    = 'compiled; actual client message flow not implied'
 }
 
-# 已知不兼容组合（docs/NATIVE_DLLS.md:35）
+# 已知不兼容组合（legacy/docs/NATIVE_DLLS.md:35）
 $script:HelperIncompatibleClients = @('4.0.0.6024', '5.0.3.6005', '5.0.12.6018', '5.0.13.6005')
 
 # 分类顺序（输出/汇总用）
@@ -1404,7 +1404,7 @@ function Test-DoctorNativeDlls {
             $message = 'DllDir 指向的是文件而不是目录：' + $PrimaryDllDir
         }
         Add-DoctorResult $category 'DLL 目录' 'FAIL' $message
-        Add-DoctorAdvice '用 -DllDir 指向包含 Loader.dll / Helper_5.0.0.6008.dll 的目录（默认 ..\native\bin）。'
+        Add-DoctorAdvice '用 -DllDir 指向包含 Loader.dll / Helper_5.0.0.6008.dll 的目录（默认 ..\legacy\native\bin）。'
     } else {
         Add-DoctorResult $category 'DLL 目录' 'PASS' $PrimaryDllDir
 
@@ -1417,7 +1417,7 @@ function Test-DoctorNativeDlls {
                 if ($expectedName -eq 'Loader.dll') { $status = 'FAIL' }
                 Add-DoctorResult $category $expectedName $status ('文件不存在（期望 SHA256 {0}，{1} 字节）' -f $known.Sha, $known.Size)
                 if ($expectedName -eq 'Loader.dll') {
-                    Add-DoctorAdvice '补回 Loader.dll（旧版原生路径必需）；可从 native\bin 或发布包获取。'
+                    Add-DoctorAdvice '补回 Loader.dll（旧版原生路径必需）；可从 legacy\native\bin 或发布包获取。'
                 } elseif ($null -ne $ClientInfo -and $ClientInfo.NormalizedVersion -eq '5.0.0.6008') {
                     Add-DoctorAdvice '补回 Helper_5.0.0.6008.dll（企微 5.0.0.6008 原生注入必需）。'
                 }
@@ -1554,7 +1554,7 @@ function Test-DoctorOffsets {
     if ($null -ne $DllInfo) { $loader = $DllInfo.Loader }
     if ($null -ne $loader -and $null -ne $loader.Path -and (Test-Path -LiteralPath $loader.Path -PathType Leaf)) {
         if ($loader.Match -eq 'exact') {
-            Add-DoctorResult $category 'Loader 身份' 'PASS' 'SHA256 匹配 docs/NATIVE_DLLS.md 记录的 Loader.dll，内嵌 base+offset 偏移表适用于该二进制'
+            Add-DoctorResult $category 'Loader 身份' 'PASS' 'SHA256 匹配 legacy/docs/NATIVE_DLLS.md 记录的 Loader.dll，内嵌 base+offset 偏移表适用于该二进制'
         } elseif ($loader.Match -eq 'mismatch') {
             Add-DoctorResult $category 'Loader 身份' 'WARN' 'Loader.dll SHA256 与已知值不同，内嵌偏移表可能不适用（偏移是链接期固定的）'
         }
@@ -1892,7 +1892,7 @@ function Test-DoctorCompatibility {
 function Write-DoctorLoaderOffsetTable {
     if ($script:JsonMode) { return }
     Write-DoctorLine ''
-    Write-DoctorLine '内嵌 v1.0.1.0 Loader 偏移表（docs/NATIVE_DLLS.md:16-23，模块句柄 + offset，x86）：' 'DarkGray'
+    Write-DoctorLine '内嵌 v1.0.1.0 Loader 偏移表（legacy/docs/NATIVE_DLLS.md:16-23，模块句柄 + offset，x86）：' 'DarkGray'
     foreach ($entry in $script:LoaderOffsets) {
         Write-DoctorLine ('  {0,-7} {1,6}  {2,-22} {3}' -f $entry.Version, $entry.Offset, $entry.Name, $entry.Signature)
     }
@@ -1963,7 +1963,7 @@ $dllDirFull = ''
 if (-not [string]::IsNullOrWhiteSpace($DllDir)) {
     $dllDirFull = Get-DoctorFullPath $DllDir
 } else {
-    $dllDirFull = Get-DoctorFullPath (Join-Path $script:ScriptDir '..\native\bin')
+    $dllDirFull = Get-DoctorFullPath (Join-Path $script:ScriptDir '..\legacy\native\bin')
 }
 
 $mainDirectories = New-Object System.Collections.ArrayList

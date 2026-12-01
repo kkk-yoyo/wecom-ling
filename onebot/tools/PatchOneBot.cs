@@ -47,7 +47,7 @@ using dnlib.DotNet.Writer;
 internal static class PatchOneBot
 {
     // 路径全部相对仓库根目录推导（tools\ 的上两级），可用环境变量 ONEBOT_ORIG_EXE 覆盖原 exe。
-    // 原 exe 与原 DLL 不入库，获取方式见 native/README.md。
+    // 原 exe 与原 DLL 不入库，获取方式见 legacy/native/README.md。
     private static readonly string RepoRoot = Path.GetFullPath(
         Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", ".."));
     private static readonly string OriginalExe = ResolveOriginalExe();

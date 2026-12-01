@@ -112,7 +112,7 @@ POST http://<CallbackUrl>
 > ⚠️ 回调实现细节（来自 `WeComHelper.PostJsonAsync`）：主程序把已经是字符串的事件
 > `JsonConvert.SerializeObject(string)` 后再 POST，因此 **CallbackUrl 实际收到的是一个被二次编码的
 > JSON 字符串**（body 形如 `"{\"type\":11041,...}"`）。接收端要 `json.loads` 两次。
-> `bridge/ling_bridge.py` 已兼容两种形式。
+> `../bridge/ling_bridge.py` 已兼容两种形式。
 >
 > 事件 JSON 在广播前会被主程序补充字段：`client`（接收回调的 client id）追加到顶层，
 > 若 `data.receiver` 缺失则补成本机登录 user_id；`client` 上线/下线事件（1000 / -1000）
@@ -274,7 +274,7 @@ POST http://<CallbackUrl>
 
 ## 9. 与 OneBot v11 的映射（bridge 约定）
 
-桥接层 `bridge/ling_bridge.py` 的转换规则：
+桥接层 `../bridge/ling_bridge.py` 的转换规则：
 
 | 微灵事件 | OneBot v11 |
 | --- | --- |

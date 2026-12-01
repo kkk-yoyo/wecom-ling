@@ -1,19 +1,18 @@
 # ============================================================
 # GitHub 语言识别（Linguist）
 # ============================================================
-# src/ 下是 ilspycmd 反编译产物，GitHub 曾把本仓库主语言误判为
-# Smalltalk（反编译源码被错误归类）。这里显式声明语言/归属，
-# 避免语言统计继续出错。
+# 仓库主语言应为 C#（onebot/ 下的 shim 与补丁器）。历史上 GitHub 曾把
+# 反编译源码误判成 Smalltalk，这里显式声明归属：legacy/ 全部视为第三方/
+# 存档内容，不参与本项目的语言统计。
 *.cs            linguist-language=C#
 *.csproj        linguist-language=C#
 *.xaml          linguist-language=C#
 
-# 第三方 / 原作者产物目录：不参与本项目语言统计
-native/**           linguist-vendored
-dist/**             linguist-vendored
-docs/original/**    linguist-documentation
+# legacy/ 是旧版反编译源码、原作者文档与归档说明：不参与本项目语言统计
+legacy/**              linguist-vendored
+legacy/docs/original/** linguist-documentation
 
-# 反编译得到的 BAML / Costura 压缩资源与二进制资源
+# 反编译得到的 BAML / Costura 压缩资源
 *.baml          linguist-vendored
 *.compressed    linguist-vendored
 

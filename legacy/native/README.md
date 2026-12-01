@@ -10,7 +10,7 @@
 ## 为什么不在仓库里
 
 这两个 DLL 合计约 15.6 MB，而且是原作者的反编译/二进制产物，本项目没有再分发授权
-（见 [`../NOTICE.md`](../NOTICE.md)）。自 2026-11 起它们已从 **Git 历史**中一并清除，
+（见 [`../NOTICE.md`](../../NOTICE.md)）。自 2026-11 起它们已从 **Git 历史**中一并清除，
 仓库克隆体积因此从约 17 MB 降到 1 MB 以内。**请不要再通过 PR 把它们加回来。**
 
 ## 怎么获取
@@ -28,7 +28,7 @@ Get-FileHash .\Loader.dll -Algorithm SHA256
 Get-FileHash .\Helper_5.0.0.6008.dll -Algorithm SHA256
 ```
 
-同一组校验值也记录在 [`../dist/README.md`](../dist/README.md) 与 [`../NOTICE.md`](../NOTICE.md)。
+同一组校验值也记录在 [`../dist/README.md`](../dist/README.md) 与 [`../NOTICE.md`](../../NOTICE.md)。
 
 ## 版本兼容
 

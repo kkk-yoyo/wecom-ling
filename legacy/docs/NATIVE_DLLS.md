@@ -37,7 +37,7 @@
 - 由 `Loader.dll` 注入到 `WXWork.exe` 进程内，完成消息收发、登录态、联系人/群操作等全部 hook 逻辑。
 - **版本强绑定**：只匹配企业微信 5.0.0.6008 的特征。换其它客户端版本会注入失败、崩溃或 hook 无效（我们实测 4.0.0.6024 / 5.0.3.6005 / 5.0.12.6018 / 5.0.13.6005 均不可用）。
 - 主程序通过 `AppDomain.CurrentDomain.BaseDirectory + "Helper_5.0.0.6008.dll"` 定位文件，因此该 DLL 必须与 `微灵.exe`（或编译产物）**放在同一目录**。
-- 事件以 JSON 字符串从 DLL socket 回到主程序，格式见 `docs/PROTOCOL.md`。
+- 事件以 JSON 字符串从 DLL socket 回到主程序，格式见 `PROTOCOL.md`。
 
 ## 4. 内嵌资源
 
@@ -48,7 +48,7 @@
 - `Spectre.Console`（含多语言资源）、`System.Buffers`、`System.Memory`、`System.Numerics.Vectors`、`System.Runtime.CompilerServices.Unsafe`、`System.Threading.Tasks.Extensions`
 - 另有两个直接内嵌的 exe：`WeComSever.nps.npc.exe`（nps 内网穿透客户端）、`beego.exe`（Go 辅助组件）
 
-反编译产物里保留了这些 `costura.*.compressed` 资源与 `mainwindow.baml` / `cleanersettingswindow.baml`，可用于重建工程（见 `docs/BUILD.md`）。
+反编译产物里保留了这些 `costura.*.compressed` 资源与 `mainwindow.baml` / `cleanersettingswindow.baml`，可用于重建工程（见 `BUILD.md`）。
 
 ## 5. 重打包注意
 

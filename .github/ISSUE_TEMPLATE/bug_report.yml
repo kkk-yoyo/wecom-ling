@@ -85,5 +85,5 @@ body:
       options:
         - label: 我已阅读 README 的风险提示，并只使用测试账号
           required: true
-        - label: 我已确认企微版本、微灵版本与原生 DLL 是匹配的（见 native/README.md）
+        - label: 我已确认企微版本、微灵版本与原生 DLL 是匹配的（见 legacy/native/README.md）
           required: true

@@ -12,6 +12,9 @@
 最新提交里再没有任何超过 120 KB 的二进制文件；`v1.11.0` 标签也已同步指向重写后的提交。
 原始文件保存在维护者本地归档目录，不在 GitHub 上。
 
+> 表中「原路径」指清理时的旧目录布局；后来旧版内容整体移到了 `legacy/` 下
+> （如 `src/WeComSever/` → `legacy/src/WeComSever/`），见 [`legacy/README.md`](../legacy/README.md)。
+
 > GitHub 服务端的旧对象回收与语言统计重算由平台异步完成，可能滞后于 clone 体积的变化。
 
 ## 移出的内容
@@ -36,14 +39,16 @@
 - **版本 / DLL / 偏移校验** → `tools/doctor.ps1`（一条命令输出检查表）
 - **改造原理、验证证据、已知限制** → `onebot/REPORT.md`
 - **IL 补丁经验与坑** → `onebot/tools/PATCH_NOTES.md`
-- **原生 DLL 偏移与调用约定** → `docs/NATIVE_DLLS.md`
-- **协议与架构** → `docs/PROTOCOL.md`、`docs/ARCHITECTURE.md`
+- **原生 DLL 偏移与调用约定** → [`legacy/docs/NATIVE_DLLS.md`](../legacy/docs/NATIVE_DLLS.md)
+- **协议与架构** → [`legacy/docs/PROTOCOL.md`](../legacy/docs/PROTOCOL.md)、
+  [`legacy/docs/ARCHITECTURE.md`](../legacy/docs/ARCHITECTURE.md)
 
 > 如果确实需要某一版反编译源码或探针脚本，请在 issue 里说明用途，维护者可按需单独提供。
 
 ## 从源码重建时如何补齐被移出的资源
 
-- `app.ico`、`qiling.ico` 与 `costura.*.dll.compressed`：用 ILSpy GUI 打开你本地的 `dist/微灵.exe`，
-  「Save Resources」导出到 `src/WeComSever/`；否则 `微灵.csproj` 的 `ApplicationIcon` /
-  `EmbeddedResource` 会找不到文件（`src/` 本身因缺 XAML 已不可直接编译，见 `docs/BUILD.md`）。
-- 原生 DLL：见 `native/README.md` 的 SHA256 与获取方式。
+- `app.ico`、`qiling.ico` 与 `costura.*.dll.compressed`：用 ILSpy GUI 打开你本地的
+  `微灵.exe`，「Save Resources」导出到 `legacy/src/WeComSever/`；否则 `微灵.csproj` 的
+  `ApplicationIcon` / `EmbeddedResource` 会找不到文件（`legacy/src/` 本身因缺 XAML 已不可
+  直接编译，见 [`legacy/docs/BUILD.md`](../legacy/docs/BUILD.md)）。
+- 原生 DLL：见 [`legacy/native/README.md`](../legacy/native/README.md) 的 SHA256 与获取方式。
